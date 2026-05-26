@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>교내 맞춤형 공부 장소 추천 시스템</title>
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --background-color: #f4f6f4;
+            --card-color: #ffffff;
+            --text-color: #333333;
+        }
+        body {
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--card-color);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            margin: auto;
+        }
+        h1 { color: var(--primary-color); font-size: 26px; text-align: center; margin-bottom: 5px; }
+        .subtitle { color: #666; font-size: 14px; text-align: center; margin-bottom: 35px; }
+        
+        .question-card {
+            background: #f9fbf9;
+            border: 1px solid #e2e8e2;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .question-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1b5e20;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .slider-label { font-size: 13px; color: #666; width: 95px; }
+        .slider-label.left { text-align: right; margin-right: 10px; }
+        .slider-label.right { text-align: left; margin-left: 10px; }
+        
+        input[type="range"] {
+            flex: 1;
+            accent-color: var(--primary-color);
+        }
+        .current-value {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-left: 10px;
+            width: 20px;
+            text-align: right;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            margin-top: 15px;
+            box-shadow: 0 4px 10px rgba(46, 125, 50, 0.2);
+        }
+        button:hover { background-color: #1b5e20; }
+        
+        #result-box {
+            display: none;
+            margin-top: 35px;
+            padding: 25px;
+            border-radius: 12px;
+            background: #f1f8e9;
+            border: 2px solid var(--primary-color);
+        }
+        .result-header { font-size: 22px; font-weight: bold; color: #1b5e20; text-align: center; margin-bottom: 5px; }
+        .match-rate { font-size: 18px; font-weight: bold; color: #ff6d00; text-align: center; margin-bottom: 15px; }
+        .result-reason { font-size: 15px; line-height: 1.7; color: #444; white-space: pre-line; margin-bottom: 20px; }
+        
+        .solution-box {
+            background-color: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .solution-title { font-weight: bold; color: #e65100; margin-bottom: 10px; }
+        .solution-item { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed #ffcc80; }
+        .solution-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏫 교내 최적 공부 장소 매칭</h1>
+    <p class="subtitle">환경심리학 기반 고3 맞춤형 공간 추천 시스템</p>
+
+    <div class="question-card">
+        <div class="question-title">1. 재실 인원: 주변에 사람이 얼마나 많으면 좋겠어?</div>
+        <div class="slider-container">
+            <span class="slider-label left">나 혼자/매우 적음</span>
+            <input type="range" id="factor1" min="1" max="5" value="3" oninput="updateVal(1, this.value)">
+            <span class="slider-label right">북적북적함</span>
+            <span class="current-value" id="val1">3</span>
+        </div>
+    </div>
+
+    <div class="question-card">
+        <div class="question-title">2. 공간 규모: 선호하는 공간의 크기는 어떤 정도야?</div>
+        <div class="slider-container">
+            <span class="slider-label left">아늑함/좁음</span>
+            <input type="range" id="factor2" min="1" max="5" value="3" oninput="updateVal(2, this.value)">
+            <span class="slider-label right">매우 넓음</span>
+            <span class="current-value" id="val2">3</span>
+        </div>
+    </div>
+
+    <div class="question-card">
+        <div class="question-title">3. 소음 수준: 허용 가능한 주변 소음도는?</div>
+        <div class="slider-container">
+            <span class="slider-label left">완벽한 정적</span>
+            <input type="range" id="factor3" min="1" max="5" value="3" oninput="updateVal(3, this.value)">
+            <span class="slider-label right">일상적인 소음</span>
+            <span class="current-value" id="val3">3</span>
+        </div>
+    </div>
+
+    <div class="question-card">
+        <div class="question-title">4. 시각적 개방성: 지나가는 사람들과 서로 마주치고 보이는 정도는?</div>
+        <div class="slider-container">
+            <span class="slider-label left">시선 완벽 차단</span>
+            <input type="range" id="factor4" min="1" max="5" value="3" oninput="updateVal(4, this.value)">
+            <span class="slider-label right">다 보이고 마주침</span>
+            <span class="current-value" id="val4">3</span>
+        </div>
+    </div>
+
+    <div class="question-card">
+        <div class="question-title">5. 시선 노출: 공부하는 자리에 앉았을 때 타인의 시선 노출감은?</div>
+        <div class="slider-container">
+            <span class="slider-label left">시선 의식 안 됨</span>
+            <input type="range" id="factor5" min="1" max="5" value="3" oninput="updateVal(5, this.value)">
+            <span class="slider-label right">상시 노출/의식됨</span>
+            <span class="current-value" id="val5">3</span>
+        </div>
+    </div>
+
+    <div class="question-card">
+        <div class="question-title">6. 자연 친화: 창밖 풍경이나 식물 등이 가까우면 좋겠어?</div>
+        <div class="slider-container">
+            <span class="slider-label left">인공적/상관없음</span>
+            <input type="range" id="factor6" min="1" max="5" value="3" oninput="updateVal(6, this.value)">
+            <span class="slider-label right">자연과 가까움</span>
+            <span class="current-value" id="val6">3</span>
+        </div>
+    </div>
+
+    <div class="question-card">
+        <div class="question-title">7. 이동 편리성: 3층(3학년 층) 기준으로 얼마나 가까워야 해?</div>
+        <div class="slider-container">
+            <span class="slider-label left">멀어도 상관없음</span>
+            <input type="range" id="factor7" min="1" max="5" value="3" oninput="updateVal(7, this.value)">
+            <span class="slider-label right">3층과 매우 가까움</span>
+            <span class="current-value" id="val7">3</span>
+        </div>
+    </div>
+
+    <button onclick="matchPlace()">나에게 맞는 최적 장소 분석하기</button>
+
+    <div id="result-box">
+        <div class="result-header" id="result-title"></div>
+        <div class="match-rate" id="result-rate"></div>
+        <div class="result-reason" id="result-reason"></div>
+        
+        <div class="solution-box" id="solution-section">
+            <div class="solution-title">💡 교내 실천 가능! 심리학적 대안책 솔루션</div>
+            <div id="solution-text"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateVal(id, val) {
+    document.getElementById('val' + id).innerText = val;
+}
+
+const factorNames = ["재실 인원", "공간 규모", "소음 수준", "시각적 개방성", "시선 노출", "자연 친화", "이동 편리성"];
+
+const places = [
+    { name: "✨ 3학년 전용 스터디 카페", scores: [4, 3, 3, 2, 5, 2, 5], desc: "3학년 층과 매우 가깝고 이동이 편리하며, 타인의 시선 자극을 강하게 받아 긴장감 있게 공부하기 좋은 고3 전용 공간입니다. 지나다니는 사람들과 시선이 마주치는 개방성이 적어 시각적으로 산만하지 않습니다." },
+    { name: "🤫 전체 학년 스터디 카페", scores: [2, 5, 1, 2, 3, 2, 2], desc: "3층에서는 다소 거리가 있지만, 조용하고 넓은 공간에서 타인의 시선을 완벽히 차단한 채 정적 속에서 깊은 몰입을 하고 싶을 때 최고의 선택입니다." },
+    { name: "활기찬 3층 홈베이스 🏢", scores: [2, 4, 4, 5, 4, 1, 5], desc: "3학년 층에 위치해 접근성이 최고입니다! 전면이 노출되어 지나가는 사람들과 시선이 많이 교차하는 높은 시각적 개방감을 지니며, 적당한 소음이 백색소음처럼 작용하는 리프레시 공간입니다." },
+    { name: "🔥 북적이는 1층 홈베이스", scores: [5, 5, 5, 5, 3, 2, 2], desc: "3층에서 내려가야 하는 번거로움은 있지만, 사방이 탁 트여 있어 지나가는 수많은 사람과 시선이 마주치는 완전히 열려있는 공간입니다. 수능 시험장 같은 실제적인 자극 속에서 연습하기 좋습니다." },
+    { name: "👥 PBL실 (프로젝트 블렌디드 러닝룸)", scores: [3, 3, 3, 3, 5, 3, 5], desc: "3학년 층과 가까워 이동이 편리하고 모든 조건이 밸런스 있게 갖춰진 공간입니다. 시각적 개방성과 시선 노출도가 모두 높아 타인의 시선을 통한 '사회적 촉진' 효과를 얻기 훌륭합니다." },
+    { name: "🌿 낭만 있는 야외 벤치", scores: [3, 5, 4, 5, 5, 5, 1], desc: "3층에서 가장 멀리 떨어져 있지만, 주변 풍경과 지나가는 사람들이 한눈에 들어오는 최상의 시각적 개방감을 자랑합니다. 맑은 공기를 마시며 기분 전환을 하거나 암기 과목을 보기에 좋습니다." }
+];
+
+function getPsychologicalSolution(factorIndex, isUserHigher, diff) {
+    if (isUserHigher) {
+        const lowSolutions = {
+            0: "원하셨던 것보다 주변 인원이 너무 적어 긴장감이 안 돌 수 있습니다. 이럴 땐 수능 시험장 환경을 상상하며 타이트한 계획을 세워 스스로 '사회적 촉진(Social Facilitation)' 효과를 대신할 내부적 자극을 부여해 보세요.",
+            1: "공간이 생각보다 아늑하고 좁게 느껴져 답답할 수 있습니다. 공부 시작 전 눈을 감고 넓은 대강당을 상상하는 '인지적 공간 확장 기법'을 활용하면 뇌의 공간적 폐쇄감이 다소 완화됩니다.",
+            2: "주변이 너무 고요해서 작은 소리에도 집중이 깨지거나 느슨해질 수 있습니다. 이어폰 사용이 가능하다면 유튜브에서 수능 시험장 백색 소음을 틀어 인위적인 '음향 마스킹 환경'을 구축해 보세요.",
+            3: "공간이 지나치게 폐쇄적이어서 오히려 긴장감이 떨어지고 쉽게 졸릴 수 있습니다. 내 책상 정면에 스톱워치를 잘 보이게 두고 타임어택식 공부법을 적용하여 스스로 인지적 긴장 상태를 만들어 보세요.",
+            4: "타인의 시선이 너무 차단되어 있어 쉽게 느슨해질 수 있는 자리입니다. 친구와 오늘 공부할 플래너를 공유하고 끝난 뒤 인증하는 방식으로 가상의 심리적 감시막을 형성해 보세요.",
+            5: "초록빛을 보기 힘든 다소 삭막한 실내 공간입니다. 뇌의 인지 에너지가 고갈되기 쉬우니, 필통 속 초록색 포스트잇이나 초록 펜 같은 물건을 책상 한편에 두고, 눈이 피로할 때마다 3초씩 응시하며 뇌를 리셋하는 '미니 주의 회복 루틴(Attention Restoration)'을 실천해 보세요.",
+            6: "3층 기준 이동 거리가 다소 먼 편입니다. 이동 시간을 시간 낭비로 보지 말고, '뇌에 산소를 공급하여 다음 교시 집중력을 높이는 가벼운 워밍업 산책'으로 '인지적 재프레이밍(Cognitive Reframing)'을 해보세요."
+        };
+        return lowSolutions[factorIndex];
+    } else {
+        const highSolutions = {
+            0: "주변 인원이 생각보다 많아 산만할 수 있습니다. 내 양옆 자리에 아무도 앉지 않는 자리를 선점하거나 시선을 책상 안쪽으로만 좁혀 타인의 움직임이 주는 인지 자극을 차단해 보세요.",
+            1: "공간 규모가 예상보다 지나치게 넓어 주의가 분산될 수 있습니다. 내 책상 위에 필요한 필기구와 문제집만 남기고 깔끔히 정리하여, 시야에 들어오는 인지적 반경을 최대한 좁혀보세요.",
+            2: "원했던 것보다 주변 소음도가 다소 높습니다. 이어폰으로 가사 없는 자연음이나 클래식을 들어보세요. 소음이 돌발 소음을 덮어 방해를 줄이는 '음향 마스킹 효과(Sound Masking Effect)'를 활용하는 방법입니다.",
+            3: "사람들의 잦은 이동으로 시각적 주의 분산이 일어나는 자리입니다. 인위적으로 시야를 좁히는 '터널 시야(Tunnel Vision)' 상태를 의도하고 문제집 중심부에 초점을 맞추세요. 정신이 흩어질 때마다 책상 위 고정된 물건을 1초간 응시하는 '시각적 앵커(Visual Anchor)' 기법도 큰 도움이 됩니다.",
+            4: "타인의 시선 노출이 심해 '스포트라이트 효과(Spotlight Effect)'로 인한 긴장 스트레스를 받을 수 있습니다. 내 자리에 불투명한 L자 파일이나 큰 필통을 시선이 오는 방향에 가림막처럼 배치해 인위적인 '시각적 프라이버시(Visual Privacy)'를 확보해 보세요.",
+            5: "자연 친화도가 너무 높아(예: 야외 벤치 등) 주변 풍경에 정신을 빼앗길 수 있습니다. 풍경이 보이는 정면을 등지고 앉거나, 15분 단위로 타이트하게 끊어서 암기 과목을 해치우는 고도의 몰입 전략을 취해 보세요.",
+            6: "3층과 너무 가깝다 보니 쉬는 시간마다 친구들이 찾아오거나 흐름이 끊기기 쉽습니다. 공부하는 시간 동안은 스마트폰을 가방 깊숙이 넣고 주변 환경과의 심리적 거리를 의도적으로 유지해 보세요."
+        };
+        return highSolutions[factorIndex];
+    }
+}
+
+function matchPlace() {
+    const userScores = [
+        Number(document.getElementById('factor1').value),
+        Number(document.getElementById('factor2').value),
+        Number(document.getElementById('factor3').value),
+        Number(document.getElementById('factor4').value),
+        Number(document.getElementById('factor5').value),
+        Number(document.getElementById('factor6').value),
+        Number(document.getElementById('factor7').value)
+    ];
+
+    let bestMatch = null;
+    let minDistance = Infinity;
+    const maxDistance = Math.sqrt(7 * 16);
+
+    places.forEach(place => {
+        let sumOfSquares = 0;
+        for (let i = 0; i < 7; i++) {
+            sumOfSquares += Math.pow(userScores[i] - place.scores[i], 2);
+        }
+        let distance = Math.sqrt(sumOfSquares);
+        let matchRate = Math.round((1 - (distance / maxDistance)) * 100);
+        if (matchRate < 0) matchRate = 0;
+        place.currentRate = matchRate;
+
+        if (distance < minDistance) {
+            minDistance = distance;
+            bestMatch = place;
+        }
+    });
+
+    const resultBox = document.getElementById('result-box');
+    document.getElementById('result-title').innerText = "🎉 당신을 위한 추천 공간: " + bestMatch.name;
+    document.getElementById('result-rate').innerText = `📊 환경 조건 매칭률: ${bestMatch.currentRate}%`;
+    document.getElementById('result-reason').innerText = `💡 공간 분석 매칭 완료:\n${bestMatch.desc}`;
+
+    // 🌟 [핵심 변경] 2점 이상 차이 나는 모든 항목을 찾아서 대안책 리스트업
+    let solutionHtml = "";
+    let hasIssues = false;
+
+    for (let i = 0; i < 7; i++) {
+        let diff = Math.abs(userScores[i] - bestMatch.scores[i]);
+        if (diff >= 2) {
+            hasIssues = true;
+            let isUserHigher = (userScores[i] > bestMatch.scores[i]);
+            let dynamicSolution = getPsychologicalSolution(i, isUserHigher, diff);
+            
+            solutionHtml += `
+                <div class="solution-item">
+                    ⚠️ <strong>[${factorNames[i]}]</strong> 항목 성향 차이 발생 (약 ${diff}점 차이)<br>
+                    🏃‍♂️ <strong>교내 실천 꿀팁:</strong> ${dynamicSolution}
+                </div>
+            `;
+        }
+    }
+
+    const solutionSection = document.getElementById('solution-section');
+    if (hasIssues) {
+        solutionSection.style.display = 'block';
+        document.getElementById('solution-text').innerHTML = solutionHtml;
+    } else {
+        solutionSection.style.display = 'block';
+        document.getElementById('solution-text').innerHTML = "✨ 선택한 성향과 완벽하게 일치하는 공간입니다! 추가적인 심리학적 보완 조치 없이 최상의 집중력을 발휘할 수 있습니다.";
+    }
+
+    resultBox.style.display = 'block';
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
